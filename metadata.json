@@ -1,0 +1,6 @@
+{
+  "name": "LarderLedger",
+  "description": "Personal recipe book, routine meal log, pantry and freezer inventory tracker, and criteria-aware weekly meal planner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private owner profile document anchoring personal data and active household pointer.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name for the user."
+        },
+        "weekStartsOn": {
+          "type": "string",
+          "enum": ["mon", "sun"],
+          "description": "Preferred first day of the calendar week (mon or sun)."
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Active shared household ID the user belongs to."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "Household": {
+      "title": "Shared Family Household",
+      "description": "A shared kitchen workspace with an invite code for family members.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]{6,16}$"
+        },
+        "weekStartsOn": {
+          "type": "string",
+          "enum": ["mon", "sun"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "HouseholdMember": {
+      "title": "Household Member",
+      "description": "Approved member record inside a shared household.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "member"]
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "joinedInviteCode": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]{5,16}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "householdId", "role", "displayName", "joinedInviteCode", "createdAt", "updatedAt"]
+    },
+    "HouseholdInvite": {
+      "title": "Household Invite Lookup",
+      "description": "Direct-get lookup mapping an invite code to its household ID.",
+      "type": "object",
+      "properties": {
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]{6,16}$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["householdId", "householdName", "ownerId", "inviteCode", "active", "createdAt", "updatedAt"]
+    },
+    "Recipe": {
+      "title": "Recipe",
+      "description": "A saved recipe with ingredients, steps, seasons, and planning metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["recipe", "routine"]
+        },
+        "seasons": {
+          "type": "array",
+          "description": "Optional list of seasons (spring, summer, fall, winter) when the recipe fits best."
+        },
+        "mealTypes": {
+          "type": "array",
+          "description": "Breakfast, Lunch, Dinner, or Snack"
+        },
+        "cuisine": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "prepMinutes": {
+          "type": "number"
+        },
+        "cookMinutes": {
+          "type": "number"
+        },
+        "servings": {
+          "type": "number"
+        },
+        "proteinType": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "effort": {
+          "type": "string",
+          "enum": ["quick", "moderate", "project"]
+        },
+        "tags": {
+          "type": "array"
+        },
+        "ingredients": {
+          "type": "array"
+        },
+        "steps": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 260000,
+          "description": "Empty string, curated local asset path, or compressed raster image data URL."
+        },
+        "timesEaten": {
+          "type": "number"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "kind",
+        "mealTypes",
+        "cuisine",
+        "prepMinutes",
+        "cookMinutes",
+        "servings",
+        "proteinType",
+        "effort",
+        "tags",
+        "ingredients",
+        "steps",
+        "notes",
+        "imageUrl",
+        "timesEaten",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "Pantry, Freezer, or Fridge Inventory Item",
+      "description": "An ingredient or frozen item tracked in pantry, freezer, or fridge storage.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "normalizedName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "enum": ["pantry", "freezer", "fridge"]
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "expiresOn": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "lowStockThreshold": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "normalizedName",
+        "location",
+        "category",
+        "quantity",
+        "unit",
+        "expiresOn",
+        "lowStockThreshold",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MealPlan": {
+      "title": "Weekly Meal Plan",
+      "description": "A 7-day meal plan schedule with locked slots and randomization criteria.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "householdId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weekStart": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "slots": {
+          "type": "object"
+        },
+        "criteria": {
+          "type": "object"
+        },
+        "weeklySides": {
+          "type": "array",
+          "description": "Optional list of side dishes and accompaniments planned for the week."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "weekStart", "slots", "criteria", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Root user profile document; stores personal preferences and active householdId."
+    },
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/Recipe" },
+      "description": "Legacy personal recipe collection retained for automatic household migration."
+    },
+    "/users/{userId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Legacy personal inventory collection retained for automatic household migration."
+    },
+    "/users/{userId}/mealPlans/{weekId}": {
+      "schema": { "$ref": "#/entities/MealPlan" },
+      "description": "Legacy personal meal plans collection retained for automatic household migration."
+    },
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/Household" },
+      "description": "Shared family household kitchen root document."
+    },
+    "/households/{householdId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/HouseholdMember" },
+      "description": "Verified member directory controlling shared household access."
+    },
+    "/households/{householdId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/Recipe" },
+      "description": "Shared catalog of household recipes and routine meals."
+    },
+    "/households/{householdId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Shared household pantry, freezer, and fridge ingredient inventory."
+    },
+    "/households/{householdId}/mealPlans/{weekId}": {
+      "schema": { "$ref": "#/entities/MealPlan" },
+      "description": "Shared household weekly meal plans keyed by week start date."
+    },
+    "/householdInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/HouseholdInvite" },
+      "description": "Direct-get invite code lookup mapping secret invite codes to householdId."
+    }
+  }
+}
